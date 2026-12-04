@@ -1520,8 +1520,17 @@ streamCloseFile(LogicalStreamContext *context, bool time_to_abort)
 				if (!stream_transform_add_file(privateContext->transformQueue,
 											   privateContext->firstLSN))
 				{
-					log_error("Failed to add LSN %X/%X to the transform queue",
-							  LSN_FORMAT_ARGS(privateContext->firstLSN));
+					if (asked_to_stop || asked_to_stop_fast || asked_to_quit)
+					{
+						log_notice("Shutdown in progress: "
+								   "LSN %X/%X not added to the transform queue",
+								   LSN_FORMAT_ARGS(privateContext->firstLSN));
+					}
+					else
+					{
+						log_error("Failed to add LSN %X/%X to the transform queue",
+								  LSN_FORMAT_ARGS(privateContext->firstLSN));
+					}
 					return false;
 				}
 			}
@@ -1538,7 +1547,15 @@ streamCloseFile(LogicalStreamContext *context, bool time_to_abort)
 			{
 				if (!stream_transform_send_stop(privateContext->transformQueue))
 				{
-					log_error("Failed to send STOP to the transform queue");
+					if (asked_to_stop || asked_to_stop_fast || asked_to_quit)
+					{
+						log_notice("Shutdown in progress: "
+								   "STOP not sent to the transform queue");
+					}
+					else
+					{
+						log_error("Failed to send STOP to the transform queue");
+					}
 					return false;
 				}
 			}
