@@ -640,9 +640,9 @@ copydb_create_logical_replication_slot(CopyDataSpec *copySpecs,
 
 
 /*
- * snapshot_check_publication_privileges checks that the source database allows
- * pgcopydb to create its publication, and explains how to proceed when it does
- * not.
+ * snapshot_check_publication_privileges explains why the source database
+ * refused to let pgcopydb create its publication, and how to proceed. It
+ * returns true when it finds no missing privilege to report.
  *
  * CREATE PUBLICATION needs the CREATE privilege on the database, and
  * CREATE PUBLICATION ... FOR TABLE needs ownership of every published table.
@@ -827,22 +827,22 @@ snapshot_prepare_publication(CopyDataSpec *copySpecs, ReplicationSlot *slot)
 	}
 
 	/*
-	 * Check the privileges before the DDL, so that a source database that
-	 * does not allow CREATE PUBLICATION fails with the instructions to fix
-	 * it, instead of with a bare "permission denied" from the server.
+	 * Let the server decide, and check the privileges only to explain a
+	 * refusal. Managed services such as Amazon RDS let their admin role
+	 * (rds_superuser) publish tables it does not own, which a check made
+	 * before the DDL would wrongly refuse.
 	 */
-	if (!snapshot_check_publication_privileges(&src, copySpecs, slot))
-	{
-		/* errors have already been logged */
-		pgsql_finish(&src);
-		return false;
-	}
-
 	if (!pgsql_create_publication(&src, slot->publicationName,
 								  &(copySpecs->filters)))
 	{
 		log_error("Failed to create publication \"%s\"",
 				  slot->publicationName);
+
+		if (pgsql_is_permissions_error(&src))
+		{
+			(void) snapshot_check_publication_privileges(&src, copySpecs, slot);
+		}
+
 		pgsql_finish(&src);
 		return false;
 	}

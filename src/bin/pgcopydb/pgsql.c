@@ -5601,8 +5601,8 @@ pgsql_publication_exists(PGSQL *pgsql, const char *pubName, bool *exists)
 
 
 /*
- * pgsql_check_publication_privileges collects everything that decides if
- * CREATE PUBLICATION can succeed on the source database.
+ * pgsql_check_publication_privileges collects the privileges that explain why
+ * the source database refused CREATE PUBLICATION.
  *
  * CREATE PUBLICATION needs the CREATE privilege on the database, and
  * CREATE PUBLICATION ... FOR TABLE needs ownership of every published table.
