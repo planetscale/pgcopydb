@@ -14,7 +14,7 @@ tag publishes its own `X.Y.Z` tag, with no leading `v`. The images are built for
 To use a tagged release:
 
 ```
-$ docker run --rm -it ghcr.io/planetscale/pgcopydb:0.19.0 pgcopydb --version
+$ docker run --rm -it ghcr.io/planetscale/pgcopydb:0.21.0 pgcopydb --version
 ```
 
 Or to follow the main branch:
