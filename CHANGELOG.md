@@ -1,3 +1,24 @@
+### pgcopydb v0.21 (December 2026) ###
+
+### Added
+
+* `--skip-row-security` to skip policies and RLS enablement
+* Report the target server state after a lost target connection
+* Create the GitHub release from the changelog on a version tag
+
+### Changed
+
+* Let the server decide whether a publication can be created. The
+  privilege check runs only after `CREATE PUBLICATION` fails
+* Log transform queue send failures at NOTICE during shutdown
+
+### Fixed
+
+* Allow VACUUM to run again for a table on `--resume`
+* Skip large object metadata in pre-data with `--skip-large-objects`
+* Make the last integer split part the same width as the others
+* Run the test suites that CI and `make tests` skipped
+
 ### pgcopydb v0.20 (September 2026) ###
 
 Builds on v0.19. The `pgoutput` logical decoding plugin is added and is
