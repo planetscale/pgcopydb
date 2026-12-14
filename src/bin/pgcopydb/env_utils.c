@@ -257,8 +257,7 @@ get_env_using_parser(EnvParser *parser)
 				/* errors have already been logged */
 				return false;
 			}
-			else if (!parser->target &&
-					 !parse_bool(envValue, (bool *) parser->target))
+			else if (!parse_bool(envValue, (bool *) parser->target))
 			{
 				log_fatal("Failed to parse \"%s\": \"%s\", "
 						  "expected a boolean (on/off)",
